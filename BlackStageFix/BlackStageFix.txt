@@ -1,0 +1,77 @@
+Unknown [GHWT_HEADER]
+
+SectionString black_stage_fix_version "1.0.0"
+
+Script BlackStageFix_Load [
+	:i $v$ = (~$black_stage_fix_version$)
+	:i $printf$%s("[BlackStageFix] v%v Loaded!")$v$ = %GLOBAL%$v$
+	:i $spawnscriptnow$${StructQBKey BlackStageFix_Watcher}$
+	:i endfunction
+]
+
+Script BlackStageFix_Watcher [
+	:i $setscriptcannotpause$
+	:i while
+	:i if NOT $ObjectExists$${StructQBKey id = ui}$
+		:i $wait$${
+			StructFloat 0.10000000149011612
+			StructQBKey seconds
+		}$
+	:i else
+		:i $want_bg$ = %i(0)
+		:i if (~$[e3404e32]$ = %i(1))
+			:i if (~$current_level$ = $load_z_viewer$)
+				:i if $ui_event_exists_in_stack$${StructString name = "gameplay"}$
+					:i $want_bg$ = %i(1)
+				:i elseif $ui_event_exists_in_stack$${StructString name = "play_song"}$
+					:i $want_bg$ = %i(1)
+				:i elseif (~$[f095a8f2]$ = %i(1))
+					:i $want_bg$ = %i(1)
+				:i endif
+			:i endif
+		:i endif
+		:i if (%GLOBAL%$want_bg$ = %i(1))
+			:i if $ViewportExists$${StructQBKey id = bg_viewport}$
+				:i $SetViewportProperties$${
+					StructQBKey viewport = bg_viewport
+					StructQBKey clear_colorbuffer = true
+					StructQBKey clear_depthstencilbuffer = true
+				}$
+			:i endif
+			:i if NOT $ScreenElementExists$${StructQBKey id = black_stage_fix_bg}$
+				:i if $ScreenElementExists$${StructQBKey id = root_window}$
+					:i $SetScreenElementLock$${
+						StructQBKey id = root_window
+						StructQBKey Off
+					}$
+					:i $CreateScreenElement$:s{
+						:i $type$ = $SpriteElement$
+						:i $id$ = $black_stage_fix_bg$
+						:i $parent$ = $root_window$
+						:i $texture$ = $white$
+						:i $rgba$ = :a{%i(0)%i(0)%i(0)%i(255):a}
+						:i $alpha$ = %f(1.0)
+						:i $Pos$ = %vec2(640.0,360.0)
+						:i $just$ = :a{$center$$center$:a}
+						:i $dims$ = %vec2(3840.0,2160.0)
+						:i $z_priority$ = %i(4294967196)
+					:i :s}
+					:i $SetScreenElementLock$${
+						StructQBKey id = root_window
+						StructQBKey on
+					}$
+				:i endif
+			:i endif
+		:i else
+			:i if $ScreenElementExists$${StructQBKey id = black_stage_fix_bg}$
+				:i $DestroyScreenElement$${StructQBKey id = black_stage_fix_bg}$
+			:i endif
+		:i endif
+		:i $wait$${
+			StructFloat 0.05000000074505806
+			StructQBKey seconds
+		}$
+	:i endif
+	:i loop_to
+	:i endfunction
+]
